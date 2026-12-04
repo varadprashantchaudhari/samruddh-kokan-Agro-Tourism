@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { adminEmail, isAdmin } from "@/lib/auth";
@@ -10,7 +11,13 @@ export default async function LoginPage() {
   return (
     <main className="relative grid min-h-screen place-items-center px-4">
       <div className="w-full max-w-sm rounded-2xl bg-card p-8 shadow-sm ring-1 ring-line">
-        <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-palm text-2xl text-white">🌴</div>
+        <Image
+          src="/logo.png"
+          alt="Samruddh Kokan"
+          width={56}
+          height={56}
+          className="mx-auto h-14 w-14 rounded-full object-cover ring-1 ring-line"
+        />
         <h1 className="mt-4 text-center text-2xl text-palm-dark">Admin · प्रशासक</h1>
         {!process.env.ADMIN_PASSWORD && (
           <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">

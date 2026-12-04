@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -28,8 +29,8 @@ export function Header({ lang, nav, brand, loggedIn }: Props) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-sand/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-palm text-xl text-white">🌴</span>
+        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <Image src="/logo.png" alt={brand} width={40} height={40} className="h-10 w-10 rounded-full object-cover ring-1 ring-line" />
           <span className="font-display text-lg leading-tight text-palm-dark">{brand}</span>
         </Link>
 

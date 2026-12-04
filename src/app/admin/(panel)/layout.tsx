@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { logout } from "../actions";
@@ -19,7 +20,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-screen">
       <header className="bg-palm-dark text-sand">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/admin" className="font-display text-lg">🌴 Samruddh Kokan · Admin</Link>
+          <Link href="/admin" className="flex items-center gap-2.5 font-display text-lg">
+            <Image src="/logo.png" alt="Samruddh Kokan" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
+            <span>Samruddh Kokan · Admin</span>
+          </Link>
           <div className="flex items-center gap-4 text-sm">
             <Link href="/" className="hover:text-gold" target="_blank">View site ↗</Link>
             <form action={logout}>
