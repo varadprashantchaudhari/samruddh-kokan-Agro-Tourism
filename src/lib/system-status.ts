@@ -1,7 +1,7 @@
 import "server-only";
 import { v2 as cloudinary } from "cloudinary";
 import { getDb } from "./db";
-import { cloudinaryEnabled } from "./storage";
+import { auxiremMediaEnabled, auxiremMediaUsage, cloudinaryEnabled } from "./storage";
 import { razorpayEnabled } from "./razorpay";
 import { ownerEmail, smtpEnabled } from "./mailer";
 import { adminEmail } from "./auth";
@@ -108,12 +108,36 @@ async function getMongoStatus(): Promise<MongoLiveStatus> {
   }
 }
 
+/** Linked Auxirem bucket, reported in the same shape as the Cloudinary card. */
+async function getAuxiremMediaStatus(): Promise<CloudinaryLiveStatus> {
+  try {
+    const u = await auxiremMediaUsage();
+    return {
+      configured: true,
+      connected: true,
+      cloudName: `Auxirem bucket ${u.bucket}`,
+      plan: "Auxirem Media",
+      storageUsedBytes: u.usedBytes,
+      storageLimitBytes: u.quotaBytes,
+      resourcesCount: u.nextCursor ? undefined : u.items.length,
+    };
+  } catch (e) {
+    return {
+      configured: true,
+      connected: false,
+      cloudName: "Auxirem media",
+      error: e instanceof Error ? e.message : "Failed to reach Auxirem media storage",
+    };
+  }
+}
+
 async function getCloudinaryStatus(): Promise<CloudinaryLiveStatus> {
+  if (auxiremMediaEnabled()) return getAuxiremMediaStatus();
   if (!cloudinaryEnabled()) {
     return {
       configured: false,
       connected: false,
-      error: "CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET not set in .env.local",
+      error: "No image storage: link an Auxirem storage bucket (MEDIA_URL / MEDIA_API_KEY) or set CLOUDINARY_* in .env.local",
     };
   }
 

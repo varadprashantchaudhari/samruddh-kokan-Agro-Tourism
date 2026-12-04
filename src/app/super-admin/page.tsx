@@ -110,13 +110,13 @@ export default async function SuperAdminPage() {
             )}
           </section>
 
-          {/* Cloudinary Live Status */}
+          {/* Image storage live status (Auxirem media or Cloudinary) */}
           <section className="rounded-2xl bg-card p-6 shadow-sm ring-1 ring-line">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold text-palm-dark">Cloudinary Live Status</h2>
+                <h2 className="text-xl font-semibold text-palm-dark">Image Storage Live Status</h2>
                 <p className="text-xs text-ink-soft">
-                  Cloud: <b>{s.cloudinary.cloudName ?? "Not configured"}</b>
+                  Storage: <b>{s.cloudinary.cloudName ?? "Not configured"}</b>
                   {s.cloudinary.plan && ` · Plan: ${s.cloudinary.plan}`}
                 </p>
               </div>

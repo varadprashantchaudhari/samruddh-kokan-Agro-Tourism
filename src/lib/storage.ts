@@ -8,6 +8,47 @@ import { randomBytes } from "node:crypto";
 const TARGET_BYTES = 1024 * 1024; // 1 MB
 const MAX_INPUT_BYTES = 15 * 1024 * 1024; // 15 MB raw upload limit before compression
 
+/**
+ * Auxirem media storage: linking a bucket to this app on Auxirem Cloud injects
+ * MEDIA_URL (https://media.<domain>/<bucket>) and MEDIA_API_KEY. The bucket has a
+ * hard size limit: an upload that does not fit is rejected with HTTP 413.
+ */
+export function auxiremMediaEnabled() {
+  return Boolean(process.env.MEDIA_URL && process.env.MEDIA_API_KEY);
+}
+
+const mediaBase = () => process.env.MEDIA_URL!.replace(/\/+$/, "");
+const mediaAuth = () => ({ authorization: `Bearer ${process.env.MEDIA_API_KEY}` });
+
+async function uploadToAuxirem(buf: Buffer, folder: string): Promise<string> {
+  const key = `${folder}/${Date.now()}-${randomBytes(4).toString("hex")}.webp`;
+  const res = await fetch(`${mediaBase()}/${key}`, {
+    method: "PUT",
+    headers: { ...mediaAuth(), "content-type": "image/webp" },
+    body: new Uint8Array(buf),
+  });
+  const data = (await res.json().catch(() => null)) as { url?: string; error?: string } | null;
+  if (res.status === 413) throw new Error(data?.error ?? "Media storage is full. Delete old images or ask for more space.");
+  if (!res.ok || !data?.url) throw new Error(data?.error ?? `Media upload failed (HTTP ${res.status})`);
+  return data.url;
+}
+
+async function deleteFromAuxirem(url: string) {
+  const key = url.slice(mediaBase().length + 1).split("/").map(decodeURIComponent).join("/");
+  const res = await fetch(`${mediaBase()}/${key.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", headers: mediaAuth() });
+  if (!res.ok && res.status !== 404) throw new Error(`Media delete failed (HTTP ${res.status})`);
+}
+
+/** Usage of the linked bucket, for the super-admin status page. */
+export async function auxiremMediaUsage() {
+  const res = await fetch(mediaBase(), { headers: mediaAuth(), cache: "no-store" });
+  const data = (await res.json().catch(() => null)) as
+    | { bucket: string; usedBytes: number; quotaBytes: number; items: unknown[]; nextCursor: string | null; error?: string }
+    | null;
+  if (!res.ok || !data) throw new Error(data?.error ?? `Media storage returned HTTP ${res.status}`);
+  return data;
+}
+
 export function cloudinaryEnabled() {
   return Boolean(
     process.env.CLOUDINARY_CLOUD_NAME &&
@@ -72,8 +113,9 @@ function uploadToCloudinary(buf: Buffer, folder: string): Promise<string> {
 }
 
 /**
- * Compresses any uploaded image to <= 1 MB and uploads it to Cloudinary.
- * In local dev without Cloudinary env vars, saves the compressed image into public/uploads.
+ * Compresses any uploaded image to <= 1 MB and stores it:
+ * Auxirem media bucket first, Cloudinary if only that is configured,
+ * and public/uploads in local dev when neither is set.
  */
 export async function saveImage(file: FormDataEntryValue | null, folder: string): Promise<string | null> {
   if (!(file instanceof File) || file.size === 0) return null;
@@ -83,11 +125,14 @@ export async function saveImage(file: FormDataEntryValue | null, folder: string)
   const raw = Buffer.from(await file.arrayBuffer());
   const compressed = await compressUnder1MB(raw);
 
+  if (auxiremMediaEnabled()) {
+    return uploadToAuxirem(compressed, folder);
+  }
   if (cloudinaryEnabled()) {
     return uploadToCloudinary(compressed, folder);
   }
   if (process.env.NODE_ENV === "production") {
-    throw new Error("Cloudinary storage is not configured (CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET missing)");
+    throw new Error("Image storage is not configured: link a storage bucket on Auxirem (MEDIA_URL / MEDIA_API_KEY)");
   }
 
   const name = `${folder}/${Date.now()}-${randomBytes(4).toString("hex")}.webp`;
@@ -112,6 +157,8 @@ export async function deleteImage(url: string | null | undefined) {
   try {
     if (url.startsWith("/uploads/")) {
       await unlink(path.join(process.cwd(), "public", url));
+    } else if (auxiremMediaEnabled() && url.startsWith(`${mediaBase()}/`)) {
+      await deleteFromAuxirem(url);
     } else if (url.includes("res.cloudinary.com") && cloudinaryEnabled()) {
       const publicId = extractCloudinaryPublicId(url);
       if (publicId) {
