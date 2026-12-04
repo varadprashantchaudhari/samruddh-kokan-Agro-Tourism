@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+  --sand: #f7f0e3;
+  --sand-2: #efe4cf;
+  --ink: #1f2a22;
+  --ink-soft: #4b574d;
+  --laterite: #a8432a;
+  --laterite-dark: #8a3420;
+  --palm: #2f5d3a;
+  --palm-dark: #1f3f27;
+  --sea: #1d6f80;
+  --gold: #d9a441;
+  --card: #fffaf1;
+  --line: #e2d5bd;
+}
+
+@theme inline {
+  --color-sand: var(--sand);
+  --color-sand-2: var(--sand-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-laterite: var(--laterite);
+  --color-laterite-dark: var(--laterite-dark);
+  --color-palm: var(--palm);
+  --color-palm-dark: var(--palm-dark);
+  --color-sea: var(--sea);
+  --color-gold: var(--gold);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --font-sans: var(--font-mukta);
+  --font-display: var(--font-tiro);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--sand);
+  color: var(--ink);
+  font-family: var(--font-mukta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-tiro), var(--font-mukta), serif;
+  letter-spacing: -0.01em;
+}
+
+input,
+select,
+textarea {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  width: 100%;
+  font-size: 1rem;
+  color: var(--ink);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--palm);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.4rem;
+  font-weight: 600;
+  transition: background 0.15s, transform 0.15s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--laterite);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--laterite-dark);
+}
+.btn-green {
+  background: #1f9d55;
+  color: #fff;
+}
+.btn-green:hover {
+  background: #17803f;
+}
+.btn-ghost {
+  border: 1.5px solid currentColor;
+}
+
+/* Subtle leaf pattern used for placeholder imagery */
+.pattern-palm {
+  background-color: var(--palm);
+  background-image: radial-gradient(circle at 20% 20%, rgba(217, 164, 65, 0.25) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.12) 0 2px, transparent 3px);
+  background-size: 28px 28px, 36px 36px;
+}
